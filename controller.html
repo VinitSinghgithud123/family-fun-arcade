@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Phone Controller - Family Fun Arcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        h1 { 
+            font-size: 2rem; 
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+        }
+        .screen {
+            background: rgba(0,0,0,0.7);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background: linear-gradient(to right, #06d6a0, #118ab2);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+            display: block;
+            text-align: center;
+        }
+        .btn:active { transform: scale(0.98); }
+        input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        input::placeholder { color: rgba(255,255,255,0.7); }
+        .player-list { margin: 20px 0; }
+        .player {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+        }
+        .game-ui { display: none; }
+        .quiz-options { margin: 30px 0; }
+        .quiz-option {
+            background: rgba(255,255,255,0.1);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+        .quiz-option:active {
+            background: rgba(6, 214, 160, 0.3);
+            transform: scale(0.95);
+        }
+        .controller-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .controller-btn {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .controller-btn:active {
+            background: rgba(6, 214, 160, 0.3);
+            transform: scale(0.95);
+        }
+        .draw-canvas {
+            background: white;
+            border-radius: 10px;
+            width: 100%;
+            height: 300px;
+            margin: 20px 0;
+            touch-action: none;
+        }
+        .status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            background: rgba(0,0,0,0.7);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Phone Controller</h1>
+        
+        <div id="joinScreen" class="screen">
+            <h2>Join Game Room</h2>
+            <input type="text" id="roomCode" placeholder="Enter Room Code" maxlength="12">
+            <input type="text" id="playerName" placeholder="Your Name" value="Player">
+            <button class="btn" onclick="joinRoom()">Join Room</button>
+            <button class="btn" onclick="reconnect()" style="background:linear-gradient(to right,#ff6b6b,#ff9e6d);">
+                Reconnect
+            </button>
+        </div>
+        
+        <div id="lobbyScreen" class="screen" style="display:none;">
+            <h2>Joined: <span id="joinedRoomCode">ROOM</span></h2>
+            <p>Waiting for host to start game...</p>
+            <div class="player-list" id="playerList">
+                <!-- Players appear here -->
+            </div>
+            <button class="btn" onclick="leaveRoom()" style="background:linear-gradient(to right,#ff6b6b,#ff9e6d);">
+                Leave Room
+            </button>
+        </div>
+        
+        <div id="quizScreen" class="screen game-ui">
+            <h2>🎯 Family Quiz</h2>
+            <div style="text-align:center;font-size:2rem;margin:20px 0;" id="quizTimer">15</div>
+            <div id="quizQuestion" style="text-align:center;margin:20px 0;">
+                Loading question...
+            </div>
+            <div class="quiz-options" id="quizOptions">
+                <!-- Options appear here -->
+            </div>
+        </div>
+        
+        <div id="controllerScreen" class="screen game-ui">
+            <h2 id="controllerTitle">Game Controller</h2>
+            <div class="controller-buttons">
+                <div class="controller-btn" ontouchstart="sendInput('up')">↑</div>
+                <div class="controller-btn" ontouchstart="sendInput('action1')">A</div>
+                <div class="controller-btn" ontouchstart="sendInput('right')">→</div>
+                <div class="controller-btn" ontouchstart="sendInput('left')">←</div>
+                <div class="controller-btn" ontouchstart="sendInput('action2')">B</div>
+                <div class="controller-btn" ontouchstart="sendInput('down')">↓</div>
+            </div>
+            <button class="btn" ontouchstart="sendInput('start')">Start</button>
+            <button class="btn" ontouchstart="sendInput('select')" style="background:linear-gradient(to right,#ff6b6b,#ff9e6d);">
+                Select
+            </button>
+        </div>
+        
+        <div id="drawScreen" class="screen game-ui">
+            <h2>🎨 Draw & Guess</h2>
+            <p id="drawRole">You are: Guesser</p>
+            <canvas class="draw-canvas" id="drawCanvas"></canvas>
+            <div style="margin:15px 0;">
+                <button class="btn" onclick="clearCanvas()" style="padding:10px;font-size:1rem;">Clear</button>
+                <input type="text" id="guessInput" placeholder="Type your guess...">
+                <button class="btn" onclick="submitGuess()" style="padding:10px;font-size:1rem;">Submit Guess</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="status" id="status">🔴 Disconnected</div>
+    
+    <script>
+        let ws = null;
+        let roomCode = null;
+        let playerId = null;
+        let currentGame = null;
+        
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = protocol + '//' + window.location.host;
+            ws = new WebSocket(wsUrl);
+            
+            ws.onopen = () => {
+                document.getElementById('status').textContent = '🟢 Connected';
+            };
+            
+            ws.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+                handleMessage(msg);
+            };
+            
+            ws.onclose = () => {
+                document.getElementById('status').textContent = '🔴 Disconnected';
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+        
+        function handleMessage(msg) {
+            switch(msg.type) {
+                case 'joined':
+                    roomCode = msg.code;
+                    playerId = msg.id;
+                    showLobby();
+                    break;
+                case 'players':
+                    updatePlayers(msg.players);
+                    break;
+                case 'gameStart':
+                    startGame(msg.game);
+                    break;
+                case 'error':
+                    alert(msg.message);
+                    break;
+            }
+        }
+        
+        function joinRoom() {
+            const code = document.getElementById('roomCode').value.toUpperCase();
+            const name = document.getElementById('playerName').value || 'Player';
+            
+            if (!code) {
+                alert('Please enter room code');
+                return;
+            }
+            
+            if (!ws || ws.readyState !== 1) {
+                alert('Connecting... please wait');
+                return;
+            }
+            
+            ws.send(JSON.stringify({ type: 'joinRoom', roomCode: code, name }));
+        }
+        
+        function reconnect() {
+            const savedCode = localStorage.getItem('ffa_roomCode');
+            const savedId = localStorage.getItem('ffa_playerId');
+            
+            if (savedCode && savedId) {
+                document.getElementById('roomCode').value = savedCode;
+                joinRoom();
+            } else {
+                alert('No previous connection found');
+            }
+        }
+        
+        function showLobby() {
+            localStorage.setItem('ffa_roomCode', roomCode);
+            if (playerId) localStorage.setItem('ffa_playerId', playerId);
+            
+            document.getElementById('joinScreen').style.display = 'none';
+            document.getElementById('lobbyScreen').style.display = 'block';
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('controllerScreen').style.display = 'none';
+            document.getElementById('drawScreen').style.display = 'none';
+            
+            document.getElementById('joinedRoomCode').textContent = roomCode;
+        }
+        
+        function updatePlayers(players) {
+            const list = document.getElementById('playerList');
+            list.innerHTML = '';
+            players.forEach(player => {
+                const div = document.createElement('div');
+                div.className = 'player';
+                div.innerHTML = `
+                    <div style="font-size:1.5rem;margin-right:15px;">👤</div>
+                    <div>
+                        <strong>${player.name}</strong><br>
+                        <small>Score: ${player.score}</small>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+        
+        function startGame(game) {
+            currentGame = game;
+            
+            // Hide all game UIs
+            document.getElementById('lobbyScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('controllerScreen').style.display = 'none';
+            document.getElementById('drawScreen').style.display = 'none';
+            
+            if (game === 'quiz') {
+                document.getElementById('quizScreen').style.display = 'block';
+                loadQuiz();
+            } else if (game === 'draw') {
+                document.getElementById('drawScreen').style.display = 'block';
+                initDrawing();
+            } else {
+                document.getElementById('controllerScreen').style.display = 'block';
+                const titles = {
+                    ludo: 'Ludo Board Race',
+                    stack: 'Block Stack',
+                    racer: 'Arcade Racer',
+                    basketball: 'Basketball'
+                };
+                document.getElementById('controllerTitle').textContent = titles[game] || 'Game';
+            }
+        }
+        
+        function loadQuiz() {
+            // Simulate quiz
+            document.getElementById('quizQuestion').textContent = 'What is the capital of France?';
+            const options = document.getElementById('quizOptions');
+            options.innerHTML = '';
+            
+            ['London', 'Berlin', 'Paris', 'Madrid'].forEach((option, i) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.textContent = `${String.fromCharCode(65 + i)}) ${option}`;
+                div.onclick = () => selectAnswer(i);
+                options.appendChild(div);
+            });
+            
+            // Timer
+            let time = 15;
+            const timer = document.getElementById('quizTimer');
+            const interval = setInterval(() => {
+                time--;
+                timer.textContent = time;
+                if (time <= 0) {
+                    clearInterval(interval);
+                    options.innerHTML = '<div style="text-align:center;padding:20px;">Time\'s up!</div>';
+                }
+            }, 1000);
+        }
+        
+        function selectAnswer(index) {
+            if (!ws) return;
+            ws.send(JSON.stringify({ 
+                type: 'gameInput', 
+                game: 'quiz',
+                answer: index 
+            }));
+            
+            // Visual feedback
+            const options = document.querySelectorAll('.quiz-option');
+            options[index].style.background = 'rgba(6, 214, 160, 0.3)';
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+        }
+        
+        function sendInput(input) {
+            if (!ws || !currentGame) return;
+            ws.send(JSON.stringify({ 
+                type: 'gameInput', 
+                game: currentGame,
+                input: input 
+            }));
+        }
+        
+        function initDrawing() {
+            const canvas = document.getElementById('drawCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            let drawing = false;
+            
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                drawing = true;
+                const rect = canvas.getBoundingClientRect();
+                ctx.beginPath();
+                ctx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+            });
+            
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!drawing) return;
+                const rect = canvas.getBoundingClientRect();
+                ctx.lineTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
+                ctx.strokeStyle = 'black';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            });
+            
+            canvas.addEventListener('touchend', () => {
+                drawing = false;
+            });
+        }
+        
+        function clearCanvas() {
+            const canvas = document.getElementById('drawCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
+        function submitGuess() {
+            const input = document.getElementById('guessInput');
+            if (!ws) return;
+            ws.send(JSON.stringify({ 
+                type: 'gameInput', 
+                game: 'draw',
+                guess: input.value 
+            }));
+            input.value = '';
+        }
+        
+        function leaveRoom() {
+            if (ws) ws.close();
+            window.location.reload();
+        }
+        
+        // Initialize
+        connectWebSocket();
+        document.getElementById('playerName').value = 'Player' + Math.floor(Math.random() * 1000);
+        
+        // Prevent zoom
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>

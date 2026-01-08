@@ -1,0 +1,12 @@
+{
+  "name": "family-fun-arcade",
+  "version": "1.0.0",
+  "description": "Multiplayer party games for family",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.14.2"
+  }
+}

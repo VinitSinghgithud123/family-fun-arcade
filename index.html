@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Family Fun Arcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container { 
+            text-align: center; 
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.2);
+        }
+        .subtitle { 
+            font-size: 1.2rem; 
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+        .buttons { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 20px; 
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .buttons { grid-template-columns: 1fr; }
+            h1 { font-size: 2.5rem; }
+        }
+        .btn {
+            background: rgba(255,255,255,0.1);
+            border: 3px solid rgba(255,255,255,0.3);
+            padding: 40px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: white;
+            display: block;
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-5px);
+        }
+        .btn:active {
+            transform: translateY(-2px);
+        }
+        .icon { font-size: 4rem; margin-bottom: 20px; }
+        .btn-title { font-size: 1.8rem; margin-bottom: 10px; }
+        .btn-desc { opacity: 0.8; }
+        .auto-detect { margin-top: 40px; }
+        .auto-btn {
+            background: linear-gradient(to right, #06d6a0, #118ab2);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            color: white;
+        }
+        .instructions {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            text-align: left;
+        }
+        .instructions h3 { margin-bottom: 15px; }
+        .instructions li { margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Family Fun Arcade</h1>
+        <p class="subtitle">11 Multiplayer Games - Play Together!</p>
+        
+        <div class="buttons">
+            <a href="/host" class="btn">
+                <div class="icon">📺</div>
+                <div class="btn-title">Big Screen Host</div>
+                <div class="btn-desc">Open on TV, laptop, or tablet</div>
+            </a>
+            
+            <a href="/controller" class="btn">
+                <div class="icon">📱</div>
+                <div class="btn-title">Phone Controller</div>
+                <div class="btn-desc">Use smartphone as controller</div>
+            </a>
+        </div>
+        
+        <div class="auto-detect">
+            <button class="auto-btn" onclick="autoDetect()">Auto-Detect Device</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎯 How to Play:</h3>
+            <ol>
+                <li><strong>On TV/Laptop:</strong> Click "Big Screen Host" → Create Room</li>
+                <li><strong>On Phones:</strong> Click "Phone Controller" → Enter Room Code</li>
+                <li><strong>Host selects</strong> from 11 fun games</li>
+                <li><strong>Phones become</strong> game controllers automatically</li>
+                <li><strong>Play together</strong> in real-time!</li>
+            </ol>
+            <p style="margin-top: 15px; text-align: center; opacity: 0.8;">
+                Works on Android, iOS, Windows, Mac, Linux
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        function autoDetect() {
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry/i.test(navigator.userAgent);
+            if (isMobile) {
+                window.location.href = '/controller';
+            } else {
+                window.location.href = '/host';
+            }
+        }
+    </script>
+</body>
+</html>
